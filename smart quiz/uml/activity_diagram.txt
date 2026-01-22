@@ -1,0 +1,257 @@
+SMART QUIZ GENERATOR - ACTIVITY DIAGRAMS
+==========================================
+
+1. SYSTEM INSTALLATION ACTIVITY
+   ----------------------------
+   Start: User opens application
+   
+   Activities:
+   1. Check if installed.flag exists
+   2. [Decision: Flag exists?]
+      - Yes: Redirect to login page
+      - No: Continue setup
+   3. Connect to MySQL server
+   4. Create database (smart_quiz_db)
+   5. Create admins table
+   6. Create users table
+   7. Create quizzes table
+   8. Create questions table
+   9. Create options table
+   10. Create quiz_attempts table
+   11. Create quiz_results table
+   12. Create performance_stats table
+   13. Hash default admin password
+   14. Insert default admin account
+   15. Create installed.flag file
+   16. Redirect to login page
+   
+   End: System ready for use
+
+2. ADMIN LOGIN ACTIVITY
+   --------------------
+   Start: Admin accesses login page
+   
+   Activities:
+   1. Display login form
+   2. Admin enters credentials
+   3. Validate input (not empty)
+   4. Query database for admin
+   5. [Decision: Admin found?]
+      - No: Display error, return to step 1
+      - Yes: Continue
+   6. Verify password hash
+   7. [Decision: Password correct?]
+      - No: Display error, return to step 1
+      - Yes: Continue
+   8. Create admin session
+   9. Set session variables (admin_id, admin_username)
+   10. Redirect to admin dashboard
+   
+   End: Admin logged in
+
+3. CREATE QUIZ ACTIVITY
+   --------------------
+   Start: Admin clicks "Create Quiz"
+   
+   Activities:
+   1. Display quiz creation form
+   2. Admin enters quiz details:
+      - Title
+      - Topic
+      - Category
+      - Difficulty (Easy/Medium/Hard)
+      - Genre (Practice/Exam/Adaptive)
+      - Description (optional)
+   3. Validate required fields
+   4. [Decision: Validation passed?]
+      - No: Display errors, return to step 2
+      - Yes: Continue
+   5. Insert quiz record into database
+   6. Get created quiz ID
+   7. Redirect to quiz edit page
+   8. Display quiz details with empty question list
+   
+   End: Quiz created, ready for questions
+
+4. ADD QUESTION ACTIVITY
+   ---------------------
+   Start: Admin clicks "Add Question"
+   
+   Activities:
+   1. Display question form
+   2. Admin selects quiz (if not already selected)
+   3. Admin enters question text
+   4. Admin enters option 1
+   5. Admin enters option 2
+   6. Admin enters option 3
+   7. Admin enters option 4
+   8. Admin selects correct answer (radio button)
+   9. Admin enters explanation (optional)
+   10. Admin sets points (default: 1)
+   11. Validate all fields
+   12. [Decision: Validation passed?]
+      - No: Display errors, return to step 2
+      - Yes: Continue
+   13. Insert question record
+   14. Get question ID
+   15. Insert option 1 record
+   16. Insert option 2 record
+   17. Insert option 3 record
+   18. Insert option 4 record
+   19. Redirect to quiz edit page
+   20. Display updated question list
+   
+   End: Question added to quiz
+
+5. STUDENT REGISTRATION ACTIVITY
+   -----------------------------
+   Start: Student clicks "Register"
+   
+   Activities:
+   1. Display registration form
+   2. Student enters:
+      - Full name
+      - Username
+      - Email
+      - Password
+      - Confirm password
+   3. Validate all fields
+   4. [Decision: All fields valid?]
+      - No: Display errors, return to step 2
+      - Yes: Continue
+   5. [Decision: Passwords match?]
+      - No: Display error, return to step 2
+      - Yes: Continue
+   6. [Decision: Password length >= 6?]
+      - No: Display error, return to step 2
+      - Yes: Continue
+   7. [Decision: Email valid format?]
+      - No: Display error, return to step 2
+      - Yes: Continue
+   8. Check if username exists
+   9. [Decision: Username exists?]
+      - Yes: Display error, return to step 2
+      - No: Continue
+   10. Check if email exists
+   11. [Decision: Email exists?]
+      - Yes: Display error, return to step 2
+      - No: Continue
+   12. Hash password
+   13. Insert user record
+   14. Display success message
+   15. Redirect to login page
+   
+   End: Student registered
+
+6. TAKE QUIZ ACTIVITY
+   -------------------
+   Start: Student selects quiz to take
+   
+   Activities:
+   1. Load quiz details
+   2. Fetch all questions for quiz
+   3. Fetch all options for each question
+   4. Display quiz information
+   5. Display first question
+   6. Student reads question
+   7. Student views all options
+   8. Student selects answer
+   9. [Decision: More questions?]
+      - Yes: Display next question, return to step 6
+      - No: Continue
+   10. Student reviews answers
+   11. Student clicks "Submit Quiz"
+   12. Create quiz_attempt record
+   13. Start timer (if implemented)
+   14. For each question:
+      14a. Get selected answer
+      14b. Compare with correct answer
+      14c. [Decision: Correct?]
+          - Yes: Mark as correct
+          - No: Mark as incorrect
+      14d. Create quiz_result record
+   15. Calculate total correct answers
+   16. Calculate score percentage
+   17. Calculate time taken
+   18. Update quiz_attempt (set completed, time_taken)
+   19. Create performance_stats record
+   20. Redirect to results page
+   
+   End: Quiz completed, results saved
+
+7. VIEW RESULTS ACTIVITY
+   ---------------------
+   Start: Student views results page
+   
+   Activities:
+   1. Load attempt_id from URL
+   2. Fetch quiz_attempt details
+   3. Fetch performance_stats
+   4. Display score summary:
+      - Total score percentage
+      - Correct answers count
+      - Wrong answers count
+      - Total questions
+      - Time taken
+   5. Fetch all quiz_results
+   6. For each result:
+      6a. Fetch question details
+      6b. Fetch all options
+      6c. Display question text
+      6d. Display all options:
+          - Highlight correct answer (green)
+          - Highlight student's answer if wrong (red)
+      6e. Display explanation (if available)
+   7. Display navigation buttons
+   8. [Decision: Student action?]
+      - Take another quiz: Redirect to quiz search
+      - View dashboard: Redirect to dashboard
+      - View performance: Redirect to performance page
+   
+   End: Results displayed
+
+8. VIEW STATISTICS ACTIVITY (ADMIN)
+   ---------------------------------
+   Start: Admin clicks "Statistics"
+   
+   Activities:
+   1. Load statistics page
+   2. Query total students count
+   3. Query total quizzes count
+   4. Query total questions count
+   5. Query total completed attempts
+   6. Calculate average score
+   7. Group performance by topic
+   8. Calculate topic statistics:
+      - Attempts per topic
+      - Average score per topic
+      - Highest score per topic
+      - Lowest score per topic
+   9. Group performance by difficulty
+   10. Calculate difficulty statistics:
+      - Attempts per difficulty
+      - Average score per difficulty
+   11. Query top performing students
+   12. Calculate student rankings
+   13. Display all statistics in tables and cards
+   
+   End: Statistics displayed
+
+DECISION POINTS:
+---------------
+- All decision points use [Decision: Condition?] format
+- Yes/No branches clearly marked
+- Loops indicated by returning to previous steps
+
+SWIMLANES:
+---------
+- Admin activities in Admin swimlane
+- Student activities in Student swimlane
+- System activities in System swimlane
+- Database activities in Database swimlane
+
+PARALLEL ACTIVITIES:
+-------------------
+- Multiple question processing can be parallel
+- Statistics calculations can be parallel
+- Option insertion can be parallel

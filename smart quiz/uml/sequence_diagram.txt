@@ -1,0 +1,190 @@
+SMART QUIZ GENERATOR - SEQUENCE DIAGRAMS
+=========================================
+
+1. SYSTEM SETUP SEQUENCE
+   ----------------------
+   Actor: System
+   Objects: Setup, DatabaseConnection, Admin
+   
+   Sequence:
+   1. User opens application
+   2. Setup checks for installed.flag
+   3. If not found, Setup creates database connection
+   4. Setup creates database (smart_quiz_db)
+   5. Setup creates all tables (admins, users, quizzes, questions, options, quiz_attempts, quiz_results, performance_stats)
+   6. Setup creates default admin account
+   7. Setup creates installed.flag file
+   8. Setup redirects to login page
+
+2. ADMIN LOGIN SEQUENCE
+   ---------------------
+   Actor: Admin
+   Objects: LoginPage, Authentication, DatabaseConnection, Admin
+   
+   Sequence:
+   1. Admin enters username and password
+   2. LoginPage submits credentials
+   3. Authentication validates credentials
+   4. DatabaseConnection queries admin table
+   5. Authentication verifies password hash
+   6. Authentication creates session
+   7. Authentication redirects to Admin Dashboard
+   8. Admin Dashboard displays statistics
+
+3. CREATE QUIZ SEQUENCE
+   ---------------------
+   Actor: Admin
+   Objects: AdminDashboard, QuizManagement, DatabaseConnection, Quiz
+   
+   Sequence:
+   1. Admin clicks "Create Quiz"
+   2. QuizManagement displays form
+   3. Admin fills quiz details (title, topic, category, difficulty, genre)
+   4. Admin submits form
+   5. QuizManagement validates data
+   6. DatabaseConnection inserts quiz record
+   7. QuizManagement redirects to quiz edit page
+   8. Admin adds questions to quiz
+
+4. ADD QUESTION SEQUENCE
+   ---------------------
+   Actor: Admin
+   Objects: QuizEditPage, QuestionManagement, DatabaseConnection, Question, Option
+   
+   Sequence:
+   1. Admin clicks "Add Question"
+   2. QuestionManagement displays question form
+   3. Admin enters question text
+   4. Admin enters 4 options
+   5. Admin selects correct answer
+   6. Admin enters explanation (optional)
+   7. Admin submits form
+   8. QuestionManagement validates data
+   9. DatabaseConnection inserts question record
+   10. DatabaseConnection inserts 4 option records
+   11. QuestionManagement redirects to quiz edit page
+   12. QuizEditPage displays updated question list
+
+5. STUDENT REGISTRATION SEQUENCE
+   ------------------------------
+   Actor: Student
+   Objects: RegistrationPage, DatabaseConnection, Student
+   
+   Sequence:
+   1. Student clicks "Register"
+   2. RegistrationPage displays form
+   3. Student enters details (username, email, password, full name)
+   4. Student submits form
+   5. RegistrationPage validates data
+   6. DatabaseConnection checks if username/email exists
+   7. If not exists, DatabaseConnection hashes password
+   8. DatabaseConnection inserts student record
+   9. RegistrationPage shows success message
+   10. Student redirected to login page
+
+6. STUDENT LOGIN SEQUENCE
+   -----------------------
+   Actor: Student
+   Objects: LoginPage, Authentication, DatabaseConnection, Student
+   
+   Sequence:
+   1. Student enters username/email and password
+   2. LoginPage submits credentials
+   3. Authentication validates credentials
+   4. DatabaseConnection queries user table
+   5. Authentication verifies password hash
+   6. Authentication creates session
+   7. Authentication redirects to Student Dashboard
+   8. Student Dashboard displays recent attempts
+
+7. SEARCH QUIZ SEQUENCE
+   ---------------------
+   Actor: Student
+   Objects: StudentDashboard, QuizSearch, DatabaseConnection, Quiz
+   
+   Sequence:
+   1. Student clicks "Take Quiz"
+   2. QuizSearch displays search filters
+   3. Student enters filters (topic, difficulty, genre, min questions)
+   4. Student clicks "Search"
+   5. QuizSearch builds query with filters
+   6. DatabaseConnection executes query
+   7. DatabaseConnection returns matching quizzes
+   8. QuizSearch displays quiz list
+
+8. TAKE QUIZ SEQUENCE
+   -------------------
+   Actor: Student
+   Objects: QuizSearch, QuizTake, DatabaseConnection, QuizAttempt, Question, Option, QuizResult, PerformanceStats
+   
+   Sequence:
+   1. Student selects quiz
+   2. QuizTake loads quiz details
+   3. DatabaseConnection fetches quiz questions
+   4. DatabaseConnection fetches options for each question
+   5. QuizTake displays questions one by one
+   6. Student selects answers
+   7. Student submits quiz
+   8. QuizTake creates QuizAttempt record
+   9. For each question:
+      9a. QuizTake checks if answer is correct
+      9b. QuizTake creates QuizResult record
+   10. QuizTake calculates score
+   11. QuizTake updates QuizAttempt (completed)
+   12. QuizTake creates PerformanceStats record
+   13. QuizTake redirects to Results page
+
+9. VIEW RESULTS SEQUENCE
+   ----------------------
+   Actor: Student
+   Objects: ResultsPage, DatabaseConnection, QuizAttempt, QuizResult, PerformanceStats
+   
+   Sequence:
+   1. Student views results page
+   2. ResultsPage loads attempt_id
+   3. DatabaseConnection fetches QuizAttempt details
+   4. DatabaseConnection fetches PerformanceStats
+   5. DatabaseConnection fetches all QuizResults
+   6. DatabaseConnection fetches questions and options
+   7. ResultsPage displays score summary
+   8. ResultsPage displays each question with:
+      - Question text
+      - All options (highlighted correct/incorrect)
+      - Explanation
+   9. Student reviews performance
+
+10. VIEW STATISTICS SEQUENCE
+    -------------------------
+    Actor: Admin
+    Objects: AdminDashboard, StatisticsPage, DatabaseConnection, PerformanceStats
+    
+    Sequence:
+    1. Admin clicks "Statistics"
+    2. StatisticsPage loads
+    3. DatabaseConnection queries total students
+    4. DatabaseConnection queries total quizzes
+    5. DatabaseConnection queries total questions
+    6. DatabaseConnection queries total attempts
+    7. DatabaseConnection calculates average score
+    8. DatabaseConnection groups by topic
+    9. DatabaseConnection groups by difficulty
+    10. DatabaseConnection gets top students
+    11. StatisticsPage displays all statistics
+
+LIFELINES:
+----------
+- All objects have lifelines from creation to destruction
+- DatabaseConnection persists throughout application lifecycle
+- Sessions persist until logout or timeout
+
+ACTIVATION BOXES:
+----------------
+- Each method call activates the object
+- Database queries activate DatabaseConnection
+- Form submissions activate respective management objects
+
+MESSAGES:
+--------
+- Synchronous messages: Direct method calls
+- Return messages: Data returned from database queries
+- Self messages: Internal object processing

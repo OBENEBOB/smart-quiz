@@ -1,0 +1,215 @@
+SMART QUIZ GENERATOR - CLASS DIAGRAM
+======================================
+
+CLASSES:
+--------
+
+1. DATABASE CONNECTION CLASS
+   --------------------------
+   Class: DatabaseConnection
+   Attributes:
+   - host: String
+   - user: String
+   - password: String
+   - database: String
+   - connection: mysqli
+   
+   Methods:
+   + connect(): void
+   + disconnect(): void
+   + getConnection(): mysqli
+   + query(sql: String): ResultSet
+
+2. ADMIN CLASS
+   -----------
+   Class: Admin
+   Attributes:
+   - id: Integer
+   - username: String
+   - password: String (hashed)
+   - created_at: DateTime
+   
+   Methods:
+   + login(username: String, password: String): Boolean
+   + logout(): void
+   + createQuiz(quiz: Quiz): Boolean
+   + updateQuiz(quizId: Integer, quiz: Quiz): Boolean
+   + deleteQuiz(quizId: Integer): Boolean
+   + createQuestion(question: Question): Boolean
+   + updateQuestion(questionId: Integer, question: Question): Boolean
+   + deleteQuestion(questionId: Integer): Boolean
+   + viewStudents(): List<Student>
+   + viewStatistics(): Statistics
+
+3. STUDENT CLASS
+   -------------
+   Class: Student
+   Attributes:
+   - id: Integer
+   - username: String
+   - email: String
+   - password: String (hashed)
+   - full_name: String
+   - created_at: DateTime
+   
+   Methods:
+   + register(userData: Map): Boolean
+   + login(username: String, password: String): Boolean
+   + logout(): void
+   + searchQuizzes(filters: Map): List<Quiz>
+   + takeQuiz(quizId: Integer): QuizAttempt
+   + submitQuiz(attemptId: Integer, answers: Map): QuizResult
+   + viewResults(attemptId: Integer): QuizResult
+   + viewPerformance(): PerformanceStats
+
+4. QUIZ CLASS
+   ----------
+   Class: Quiz
+   Attributes:
+   - id: Integer
+   - title: String
+   - topic: String
+   - category: String
+   - difficulty: Enum (Easy, Medium, Hard)
+   - genre: Enum (Practice, Exam, Adaptive)
+   - description: String
+   - created_by: Integer (Admin ID)
+   - created_at: DateTime
+   - updated_at: DateTime
+   
+   Methods:
+   + getQuestions(): List<Question>
+   + getQuestionCount(): Integer
+
+5. QUESTION CLASS
+   --------------
+   Class: Question
+   Attributes:
+   - id: Integer
+   - quiz_id: Integer
+   - question_text: String
+   - correct_answer: Integer (1-4)
+   - explanation: String
+   - points: Integer
+   - created_at: DateTime
+   
+   Methods:
+   + getOptions(): List<Option>
+   + validateAnswer(selectedOption: Integer): Boolean
+
+6. OPTION CLASS
+   ------------
+   Class: Option
+   Attributes:
+   - id: Integer
+   - question_id: Integer
+   - option_text: String
+   - option_number: Integer (1-4)
+   
+   Methods:
+   + getOptionText(): String
+
+7. QUIZ ATTEMPT CLASS
+   ------------------
+   Class: QuizAttempt
+   Attributes:
+   - id: Integer
+   - user_id: Integer
+   - quiz_id: Integer
+   - started_at: DateTime
+   - completed_at: DateTime
+   - time_taken: Integer (seconds)
+   - status: Enum (in_progress, completed, abandoned)
+   
+   Methods:
+   + start(): void
+   + complete(): void
+   + calculateTimeTaken(): Integer
+
+8. QUIZ RESULT CLASS
+   -----------------
+   Class: QuizResult
+   Attributes:
+   - id: Integer
+   - attempt_id: Integer
+   - question_id: Integer
+   - selected_option: Integer
+   - is_correct: Boolean
+   - answered_at: DateTime
+   
+   Methods:
+   + saveResult(): Boolean
+
+9. PERFORMANCE STATS CLASS
+   -----------------------
+   Class: PerformanceStats
+   Attributes:
+   - id: Integer
+   - user_id: Integer
+   - quiz_id: Integer
+   - attempt_id: Integer
+   - score: Decimal
+   - total_questions: Integer
+   - correct_answers: Integer
+   - wrong_answers: Integer
+   - topic: String
+   - difficulty: String
+   - created_at: DateTime
+   
+   Methods:
+   + calculateScore(correct: Integer, total: Integer): Decimal
+   + saveStats(): Boolean
+
+10. AUTHENTICATION CLASS
+    --------------------
+    Class: Authentication
+    Attributes:
+    - session: Session
+    
+    Methods:
+    + isAdminLoggedIn(): Boolean
+    + isStudentLoggedIn(): Boolean
+    + requireAdminLogin(): void
+    + requireStudentLogin(): void
+    + redirectIfLoggedIn(): void
+
+11. SETUP CLASS
+    ------------
+    Class: Setup
+    Attributes:
+    - database: String
+    - host: String
+    - user: String
+    - password: String
+    
+    Methods:
+    + checkInstallation(): Boolean
+    + createDatabase(): Boolean
+    + createTables(): Boolean
+    + createAdminAccount(): Boolean
+    + createInstalledFlag(): Boolean
+
+RELATIONSHIPS:
+--------------
+- Admin 1..* creates Quiz
+- Quiz 1..* contains Question
+- Question 1..4 has Option
+- Student 1..* attempts QuizAttempt
+- QuizAttempt 1..1 belongs to Quiz
+- QuizAttempt 1..* has QuizResult
+- QuizAttempt 1..1 generates PerformanceStats
+- Student 1..* has PerformanceStats
+- DatabaseConnection 1..1 used by all classes
+
+AGGREGATION:
+- Quiz aggregates Question
+- Question aggregates Option
+- QuizAttempt aggregates QuizResult
+
+COMPOSITION:
+- PerformanceStats composed of QuizAttempt
+
+DEPENDENCIES:
+- Admin depends on DatabaseConnection
+- Student depends on DatabaseConnection
+- All classes depend on Authentication for access control

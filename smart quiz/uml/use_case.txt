@@ -1,0 +1,119 @@
+SMART QUIZ GENERATOR - USE CASE DIAGRAM
+==========================================
+
+ACTORS:
+-------
+1. Admin
+2. Student
+
+USE CASES:
+----------
+
+ADMIN USE CASES:
+----------------
+1. Login
+   - Admin enters username and password
+   - System validates credentials
+   - Admin gains access to admin dashboard
+
+2. Manage Quizzes
+   - Admin creates new quiz
+   - Admin edits existing quiz
+   - Admin deletes quiz
+   - Admin assigns topic, category, difficulty, and genre
+
+3. Manage Questions
+   - Admin adds MCQ questions to quizzes
+   - Admin edits questions
+   - Admin deletes questions
+   - Admin sets correct answers and explanations
+
+4. Manage Students
+   - Admin views all registered students
+   - Admin views student quiz attempts
+   - Admin deletes student accounts
+   - Admin views student performance details
+
+5. View Statistics
+   - Admin views total students count
+   - Admin views total quizzes and questions
+   - Admin views quiz performance metrics
+   - Admin views topic-based performance
+   - Admin views difficulty-based performance
+   - Admin views top performing students
+
+6. Logout
+   - Admin logs out of the system
+   - Session is destroyed
+
+STUDENT USE CASES:
+------------------
+1. Register
+   - Student creates new account
+   - Student provides username, email, password, and full name
+   - System validates and creates account
+
+2. Login
+   - Student enters username/email and password
+   - System validates credentials
+   - Student gains access to student dashboard
+
+3. Search Quizzes
+   - Student searches quizzes by topic
+   - Student filters by difficulty (Easy, Medium, Hard)
+   - Student filters by genre (Practice, Exam, Adaptive)
+   - Student selects minimum number of questions
+
+4. Take Quiz
+   - Student selects a quiz to take
+   - System displays questions one at a time
+   - Student selects answers
+   - Student submits quiz
+   - System calculates score and saves results
+
+5. View Results
+   - Student views quiz score
+   - Student sees correct and incorrect answers
+   - Student reads explanations for each question
+   - Student views time taken
+
+6. View Performance
+   - Student views quiz history
+   - Student views topic-based performance
+   - Student views difficulty-based performance
+   - Student identifies strengths and weaknesses
+
+7. Logout
+   - Student logs out of the system
+   - Session is destroyed
+
+SYSTEM USE CASES:
+-----------------
+1. Auto Setup
+   - System checks if installed.flag exists
+   - If not, system creates database and tables
+   - System creates default admin account
+   - System creates installed.flag file
+
+2. Authentication
+   - System validates user credentials
+   - System creates and manages sessions
+   - System redirects unauthorized access
+
+3. Score Calculation
+   - System calculates quiz scores
+   - System saves performance statistics
+   - System tracks correct and wrong answers
+
+4. Adaptive Logic
+   - System uses previous scores to suggest difficulty
+   - System tracks student performance patterns
+
+RELATIONSHIPS:
+--------------
+- Admin extends User (generalization)
+- Student extends User (generalization)
+- Admin includes Login (include relationship)
+- Student includes Login (include relationship)
+- Take Quiz extends Search Quizzes (extend relationship)
+- View Results extends Take Quiz (extend relationship)
